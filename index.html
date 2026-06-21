@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JO FLIX TV - Streaming Ultra Estável</title>
+    <style>
+        /* Configurações Globais e Tema Futurista */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #0b0b0e;
+            color: #ffffff;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Canvas para o Efeito Matrix */
+        #matrix-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            opacity: 0.12;
+            pointer-events: none;
+        }
+
+        /* Cores do Tema */
+        :root {
+            --neon-purple: #8a2be2;
+            --cyber-purple: #4b0082;
+            --neon-red: #ff0055;
+            --neon-green: #00ff00;
+            --card-bg: rgba(19, 19, 26, 0.85);
+        }
+
+        /* Cabeçalho / Barra de Navegação */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 8%;
+            background: rgba(11, 11, 14, 0.9);
+            border-bottom: 2px solid var(--neon-purple);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 0 15px rgba(138, 43, 226, 0.3);
+            backdrop-filter: blur(5px);
+        }
+
+        .logo {
+            font-size: 26px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #fff;
+            text-shadow: 0 0 10px var(--neon-purple);
+        }
+
+        .logo span {
+            color: var(--neon-red);
+            text-shadow: 0 0 10px var(--neon-red);
+        }
+
+        nav a {
+            color: #fff;
+            text-decoration: none;
+            margin-left: 20px;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+
+        nav a:hover {
+            color: var(--neon-purple);
+            text-shadow: 0 0 8px var(--neon-purple);
+        }
+
+        /* Seção Principal (Hero) */
+        .hero {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 100px 20px;
+            min-height: 75vh;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .hero h1 span {
+            color: var(--neon-purple);
+            text-shadow: 0 0 15px var(--neon-purple);
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: #b3b3b3;
+            max-width: 600px;
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+
+        /* Botão de Ação Principal */
+        .btn-cta {
+            background: linear-gradient(45deg, var(--neon-purple), var(--neon-red));
+            color: white;
+            padding: 15px 35px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(255, 0, 85, 0.4);
+            transition: 0.4s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-cta:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(138, 43, 226, 0.8);
+        }
+
+        .servers-badge {
+            margin-top: 30px;
+            background: rgba(255, 0, 85, 0.15);
+            border: 1px solid var(--neon-red);
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.7; box-shadow: 0 0 5px rgba(255, 0, 85, 0.2); }
+            50% { opacity: 1; box-shadow: 0 0 15px rgba(255, 0, 85, 0.6); }
+            100% { opacity: 0.7; box-shadow: 0 0 5px rgba(255, 0, 85, 0.2); }
+        }
+
+        /* Configurações de Grid das Seções */
+        .features, .catalog, .pricing, .highlights {
+            padding: 60px 8%;
+            text-align: center;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            margin-bottom: 40px;
+            text-transform: uppercase;
+        }
+
+        .section-title span {
+            color: var(--neon-red);
+        }
+
+        .grid-general, .grid-pricing, .grid-catalog {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Estilo Base dos Cards */
+        .card-base {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid #222;
+            transition: 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(3px);
+        }
+
+        .card-base:hover {
+            transform: translateY(-8px);
+            border-color: var(--neon-purple);
+            box-shadow: 0 10px 25px rgba(138, 43, 226, 0.25);
+        }
+
+        .card-feature { padding: 40px 20px; }
+        .card-feature h3 { font-size: 1.4rem; margin-bottom: 15px; text-transform: uppercase; }
+        .card-feature p { color: #a0a0a0; font-size: 0.95rem; line-height: 1.5; }
+
+        /* NOVA SEÇÃO: Estilos Similares aos Banners Enviados */
+        .card-banner {
+            padding: 40px 25px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 400px;
+            text-align: center;
+        }
+
+        /* Banner 1: Todos os Streamings */
+        .banner-streamings {
+            background: linear-gradient(135deg, rgba(20, 20, 30, 0.95), rgba(10, 10, 15, 0.95));
+            border: 1px solid #333;
+        }
+        .stream-brand-list {
+            margin: 20px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .stream-brand {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 8px;
+            border-radius: 6px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            font-size: 1.1rem;
+        }
+        .brand-sky { color: #ff0000; }
+        .brand-netflix { color: #e50914; }
+        .brand-prime { color: #00a8e1; }
+        .brand-hbo { color: #5800e4; }
+        .brand-globo { color: #ff6600; }
+
+        /* Banner 2: Esportes (Vermelho) */
+        .banner-sports {
+            background: linear-gradient(135deg, #7a001e, #200007);
+            border: 1px solid var(--neon-red);
+            box-shadow: inset 0 0 20px rgba(255, 0, 85, 0.3);
+        }
+        .sports-channels {
+            font-size: 0.9rem;
+            color: #ffcccc;
+            font-weight: bold;
+            margin: 15px 0;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .sport-tag {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 6px;
+            border-radius: 4px;
+            border-left: 3px solid #ffcc00;
+        }
+
+        /* Banner 3: Doramas (Roxo) */
+        .banner-doramas {
+            background: linear-gradient(135deg, #3b0066, #0f001a);
+            border: 1px solid var(--neon-purple);
+            box-shadow: inset 0 0 20px rgba(138, 43, 226, 0.3);
+        }
+        .dorama-badge {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: #bf77ff;
+            text-shadow: 0 0 10px var(--neon-purple);
+            margin: 10px 0;
+        }
+        .dorama-list {
+            font-style: italic;
+            color: #e2ccff;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .btn-banner-action {
+            background: #fff;
+            color: #000;
+            padding: 12px;
+            border-radius: 6px;
+            font-weight: bold;
+            text-transform: uppercase;
+            text-decoration: none;
+            margin-top: 20px;
+            transition: 0.3s;
+            letter-spacing: 1px;
+            display: block;
+        }
+        .banner-sports .btn-banner-action { background: #ffcc00; color: #000; }
+        .banner-doramas .btn-banner-action { background: #bf77ff; color: #000; }
+        .btn-banner-action:hover { transform: scale(1.03); opacity: 0.9; }
+
+        .device-support {
+            margin-top: 20px;
+            font-size: 0.8rem;
+            color: #888;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* Estilização dos Planos */
+        .card-price {
+            padding: 30px 25px 40px;
+            background-color: rgba(20, 20, 27, 0.9);
+            border: 1px solid #2a2a35;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card-price.featured {
+            border: 2px solid var(--neon-red);
+            box-shadow: 0 0 25px rgba(255, 0, 85, 0.25);
+            transform: scale(1.03);
+        }
+
+        .badge-featured {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--neon-red);
+            color: #fff;
+            padding: 6px 18px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            border-radius: 20px;
+            letter-spacing: 1px;
+        }
+
+        .price {
+            font-size: 2.8rem;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .price span { font-size: 1.2rem; color: #a0a0a0; }
+
+        .plan-features { list-style: none; margin-bottom: 30px; text-align: left; }
+        .plan-features li { margin-bottom: 12px; color: #d1d1d6; font-size: 0.95rem; }
+        .plan-features li::before { content: '⚡ '; color: var(--neon-purple); }
+        .card-price.featured .plan-features li::before { color: var(--neon-red); }
+
+        .btn-plan {
+            background: transparent;
+            border: 2px solid var(--neon-purple);
+            color: #fff;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-weight: bold;
+            text-transform: uppercase;
+            text-decoration: none;
+            transition: 0.3s;
+            display: block;
+        }
+
+        .card-price.featured .btn-plan { background: linear-gradient(45deg, var(--neon-purple), var(--neon-red)); border: none; padding: 14px 25px; }
+        .btn-plan:hover { background: linear-gradient(45deg, var(--neon-purple), var(--neon-red)); box-shadow: 0 0 15px rgba(138, 43, 226, 0.6); }
+
+        /* Seção de Suporte/Garantia (Verde) */
+        .grid-highlights { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px; max-width: 900px; margin: 0 auto; }
+        .card-highlight { padding: 40px 30px; border: 1px solid rgba(0, 255, 0, 0.15); }
+        .card-highlight:hover { border-color: var(--neon-green); box-shadow: 0 5px 20px rgba(0, 255, 0, 0.15); }
+        .card-highlight h3 { font-size: 1.5rem; margin-bottom: 15px; color: #fff; text-transform: uppercase; }
+        .card-highlight p { color: #c0c0c0; line-height: 1.6; }
+
+        footer { background-color: rgba(5, 5, 7, 0.9); text-align: center; padding: 30px; border-top: 1px solid #151515; color: #666; font-size: 0.9rem; }
+
+        @media (max-width: 768px) {
+            header { padding: 20px 4%; }
+            .hero h1 { font-size: 2.3rem; }
+            nav { display: none; }
+            .card-price.featured { transform: scale(1); margin: 15px 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="matrix-bg"></canvas>
+
+    <header>
+        <div class="logo">JO FLIX<span> TV</span></div>
+        <nav>
+            <a href="#inicio">Início</a>
+            <a href="#recursos">Recursos</a>
+            <a href="#conteudo">Conteúdos</a>
+            <a href="#planos">Planos</a>
+        </nav>
+    </header>
+
+    <section class="hero" id="inicio">
+        <div class="servers-badge">⚡ Sistema Multi-Servidores Ativo</div>
+        <br>
+        <h1>Canais, Filmes e Séries <br><span>Sem Travamentos</span></h1>
+        <p>Experimente a evolução com a JO FLIX TV. Estrutura exclusiva de 11 servidores redundantes para garantir estabilidade absoluta, imagem em ultra definição e zero delay.</p>
+        <a href="https://wa.me/5567981171755?text=Olá,%20gostaria%20de%20solicitar%20um%20teste%20grátis%20na%20JO%20FLIX%20TV" target="_blank" class="btn-cta">Solicitar Teste Grátis</a>
+    </section>
+
+    <section class="catalog" id="conteudo">
+        <h2 class="section-title">O Melhor do <span>Entretenimento</span></h2>
+        <div class="grid-catalog">
+            
+            <div class="card-base card-banner banner-streamings">
+                <div>
+                    <h2>SOLICITE SEU TESTE GRÁTIS</h2>
+                    <p style="font-size: 0.85rem; color: #aaa; margin-top: 5px;">Acesso completo na sua TV</p>
+                    <div class="stream-brand-list">
+                        <div class="stream-brand brand-sky">▶ SKY MÍDIA</div>
+                        <div class="stream-brand brand-netflix">▶ NETFLIX</div>
+                        <div class="stream-brand brand-prime">▶ PRIME VIDEO</div>
+                        <div class="stream-brand brand-hbo">▶ HBO MAX</div>
+                        <div class="stream-brand brand-globo">▶ GLOBOPLAY</div>
+                    </div>
+                </div>
+                <div>
+                    <a href="https://wa.me/5567981171755?text=Olá!%20Vi%20o%20banner%20dos%20Streamings%20e%20quero%20um%20teste%20grátis." target="_blank" class="btn-banner-action">Liberar Acesso</a>
+                    <div class="device-support">Smart TV | TV Box | Celular | PC</div>
+                </div>
+            </div>
+
+            <div class="card-base card-banner banner-sports">
+                <div>
+                    <h2 style="color: #ffcc00;">SEU ESPORTE FAVORITO</h2>
+                    <p style="font-size: 0.85rem; color: #ff99aa; margin-top: 5px;">Disponível em HD, FHD e 4K</p>
+                    <div class="stream-brand-list" style="margin-top: 30px;">
+                        <p style="font-size: 1.3rem; font-weight: bold; letter-spacing: 1px;">PREMIERE | ESPN</p>
+                        <p style="font-size: 1.3rem; font-weight: bold; letter-spacing: 1px;">SPORTV | FOX SPORTS</p>
+                    </div>
+                    <div class="sports-channels">
+                        <div class="sport-tag">Futebol Ao Vivo</div>
+                        <div class="sport-tag">UFC & Combate</div>
+                        <div class="sport-tag">Libertadores</div>
+                        <div class="sport-tag">Champions League</div>
+                    </div>
+                </div>
+                <div>
+                    <a href="https://wa.me/5567981171755?text=Olá!%20Quero%20um%20teste%20grátis%20para%20assistir%20Esportes." target="_blank" class="btn-banner-action">Assistir Agora</a>
+                    <p style="font-size: 0.75rem; color: #ffb3b3; margin-top: 10px;">🔒 Compra Segura | Satisfação Garantida</p>
+                </div>
+            </div>
+
+            <div class="card-base card-banner banner-doramas">
+                <div>
+                    <h2>MUNDO DOS DORAMAS</h2>
+                    <div class="dorama-badge">+100</div>
+                    <p style="text-transform: uppercase; font-weight: bold; letter-spacing: 2px; color: #dfa3ff; margin-bottom: 15px;">Doramas Incríveis</p>
+                    <div class="dorama-list">
+                        <p>• Intensivão de Amor</p>
+                        <p>• I Will Be Your Bloom</p>
+                        <p>• Informa</p>
+                        <p>• O Papel da Rainha</p>
+                    </div>
+                </div>
+                <div>
+                    <p style="font-size: 0.9rem; color: #dcb3ff; font-weight: bold;">Todos os streamings em um só lugar</p>
+                    <a href="https://wa.me/5567981171755?text=Olá!%20Fiquei%20interessado%20no%20catálogo%20de%20Doramas.%20Quero%20testar." target="_blank" class="btn-banner-action">Acessar Catálogo</a>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="features" id="recursos">
+        <h2 class="section-title">Por que escolher a <span>JO FLIX TV</span>?</h2>
+        <div class="grid-general">
+            <div class="card-base card-feature">
+                <h3>11 Servidores Híbridos</h3>
+                <p>Tecnologia de ponta com balanceamento de carga automático. Se um servidor oscilar, os outros 10 assumem na hora. Queda zero!</p>
+            </div>
+            <div class="card-base card-feature">
+                <h3>Canais Ao Vivo</h3>
+                <p>Todos os canais abertos e fechados, esportes, pay-per-view e notícias em qualidade máxima.</p>
+            </div>
+            <div class="card-base card-feature">
+                <h3>Cinema em Casa</h3>
+                <p>Milhares de filmes e séries atualizados semanalmente das maiores plataformas de streaming do mercado.</p>
+            </div>
+            <div class="card-base card-feature">
+                <h3>Compatibilidade Total</h3>
+                <p>Assista na sua Smart TV, TV Box, Celular (Android/iOS) ou Computador.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="pricing" id="planos">
+        <h2 class="section-title">Escolha seu <span>Plano</span></h2>
+        <div class="grid-pricing">
+            <div class="card-base card-price">
+                <div>
+                    <h3>Mensal</h3>
+                    <div class="price">R$ 35<span>/mês</span></div>
+                    <ul class="plan-features">
+                        <li>Acesso completo (Canais, Filmes e Séries)</li>
+                        <li>Qualidade SD/HD/Full HD/4K</li>
+                        <li>11 Servidores integrados antitravamento</li>
+                        <li>Suporte Técnico via WhatsApp</li>
+                        <li>Acesso em 1 dispositivo por vez</li>
+                    </ul>
+                </div>
+                <a href="https://wa.me/5567981171755?text=Olá!%20Quero%20contratar%20o%20Plano%20Mensal%20de%20R$35,00%20na%20JO%20FLIX%20TV" target="_blank" class="btn-plan">Contratar Plano</a>
+            </div>
+
+            <div class="card-base card-price">
+                <div>
+                    <h3>Semestral</h3>
+                    <div class="price">R$ 180<span>/6 meses</span></div>
+                    <ul class="plan-features">
+                        <li>Todos os benefícios do plano mensal</li>
+                        <li>Economia garantida por semestre</li>
+                        <li>Atualizações de conteúdos automáticas</li>
+                        <li>Guia de programação completo (EPG)</li>
+                        <li>Ideal para estabilidade a médio prazo</li>
+                    </ul>
+                </div>
+                <a href="https://wa.me/5567981171755?text=Olá!%20Quero%20contratar%20o%20Plano%20Semestral%20de%20R$180,00%20na%20JO%20FLIX%20TV" target="_blank" class="btn-plan">Contratar Plano</a>
+            </div>
+
+            <div class="card-base card-price featured">
+                <div class="badge-featured">Melhor Valor</div>
+                <div>
+                    <h3>Anual VIP</h3>
+                    <div class="price">R$ 330<span>/ano</span></div>
+                    <ul class="plan-features">
+                        <li>Máxima economia (Equivale a R$27,50 por mês)</li>
+                        <li>Acesso ininterrupto por 365 dias</li>
+                        <li>Prioridade em novos servidores da rede</li>
+                        <li>Suporte VIP prioritário</li>
+                        <li>Sem reajustes durante o período</li>
+                    </ul>
+                </div>
+                <a href="https://wa.me/5567981171755?text=Olá!%20Quero%20contratar%20o%20Plano%20Anual%20de%20R$330,00%20na%20JO%20FLIX%20TV" target="_blank" class="btn-plan">Contratar Plano VIP</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="highlights">
+        <h2 class="section-title">Garantia de <span>Qualidade</span></h2>
+        <div class="grid-highlights">
+            <div class="card-base card-highlight">
+                <h3>Suporte 24h</h3>
+                <p>Time disponível via WhatsApp a qualquer hora. Ativação rápida e atendimento humanizado.</p>
+            </div>
+            <div class="card-base card-highlight">
+                <h3>Sempre Atualizado</h3>
+                <p>Catálogo em constante crescimento. Novos filmes, séries e canais adicionados regularmente.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 JO FLIX TV - Todos os direitos reservados. Conexão Ultra Estável.</p>
+    </footer>
+
+    <script>
+        const canvas = document.getElementById('matrix-bg');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        const alphabet = "acdefghijklmnopqrstuvwxyz0123456789XYZ<>[]*+-アヵサタナハマヤラワ";
+        
+        // ALTERADO: Tamanho da fonte aumentado de 16 para 24
+        const fontSize = 24; 
+        const columns = canvas.width / fontSize;
+
+        const rainDrops = [];
+        for (let x = 0; x < columns; x++) {
+            rainDrops[x] = 1;
+        }
+
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(11, 11, 14, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = '#00ff00'; 
+            ctx.font = fontSize + 'px monospace';
+
+            for (let i = 0; i < rainDrops.length; i++) {
+                const text = alphabet.charAt(Math.floor(Math.random() * alphabet.length));
+                ctx.fillText(text, i * fontSize, rainDrops[i] * fontSize);
+
+                if (rainDrops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    rainDrops[i] = 0;
+                }
+                rainDrops[i]++;
+            }
+        }
+
+        // ALTERADO: Tempo de atualização aumentado de 65 para 110 (deixa a animação mais lenta)
+        setInterval(drawMatrix, 110);
+    </script>
+</body>
+</html>
